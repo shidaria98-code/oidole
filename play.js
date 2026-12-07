@@ -9,16 +9,29 @@ function sendKey(code) {
   const view = frame.contentWindow;
   if (!view.cr_getC2Runtime?.()?.running_layout) return;
 
-  for (const type of ["keydown", "keyup"]) {
-    view.jQuery(view.document).trigger(view.jQuery.Event(type, { which: code, keyCode: code }));
-  }
+  const doc = view.jQuery(view.document);
+  doc.trigger(view.jQuery.Event("keydown", { which: code, keyCode: code }));
+  window.setTimeout(() => {
+    doc.trigger(view.jQuery.Event("keyup", { which: code, keyCode: code }));
+  }, 90);
 }
 
 document.querySelector(".controls").addEventListener("click", (event) => {
   const button = event.target.closest("button[data-key]");
   if (!button) return;
-  if (button === restart) hint.open = false;
-  sendKey(Number(button.dataset.key));
+  const view = frame.contentWindow;
+  const runtime = view.cr_getC2Runtime?.();
+  const name = runtime?.running_layout?.name;
+  if (button === start && name === "Menu") {
+    const audio = runtime.types_by_index[6].instances[0];
+    if (audio) view.cr.plugins_.Audio.prototype.acts.StopAll.call(audio);
+    runtime.system.acts.NextPrevLayout.call(runtime.system, 0);
+  } else if (button === restart && name?.startsWith("Layout")) {
+    hint.open = false;
+    runtime.system.acts.RestartLayout.call(runtime.system);
+  } else if (button !== start && button !== restart) {
+    sendKey(Number(button.dataset.key));
+  }
 });
 
 document.addEventListener("keydown", (event) => {
