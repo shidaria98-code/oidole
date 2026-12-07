@@ -10,9 +10,7 @@ function sendKey(code) {
   if (!view.cr_getC2Runtime?.()?.running_layout) return;
 
   for (const type of ["keydown", "keyup"]) {
-    const event = new view.KeyboardEvent(type, { bubbles: true, cancelable: true });
-    Object.defineProperty(event, "which", { value: code });
-    view.document.dispatchEvent(event);
+    view.jQuery(view.document).trigger(view.jQuery.Event(type, { which: code, keyCode: code }));
   }
 }
 
